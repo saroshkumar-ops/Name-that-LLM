@@ -1,0 +1,33 @@
+# Kaggle Data (do not track large datasets)
+data/
+*.csv
+*.parquet
+*.zip
+
+# Submissions & Out of Fold predictions
+submissions/
+*.log
+
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# Model weights & Checkpoints
+models/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.onnx
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS specific
+.DS_Store
+Thumbs.db
