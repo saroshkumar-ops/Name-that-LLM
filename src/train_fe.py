@@ -199,7 +199,10 @@ def run_fe_pipeline(data_dir="data", output_dir="submissions"):
     print(f"  - {sub_path}")
     print(f"  - {primary_sub_path}")
 
-    # Save OOF predictions
+    # Save OOF predictions and probability matrices
+    np.save(os.path.join(output_dir, "oof_fe_probs.npy"), final_oof_probs)
+    np.save(os.path.join(output_dir, "test_fe_probs.npy"), final_test_probs)
+
     oof_save_path = os.path.join(output_dir, "oof_fe_blend.csv")
     oof_df = pd.DataFrame({
         "id": train_df["id"],
