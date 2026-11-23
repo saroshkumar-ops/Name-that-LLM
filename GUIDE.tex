@@ -22,13 +22,26 @@
 \begin{document}
 \maketitle
 
-\section*{Executive Summary \& Directives for AI Agents}
-This document serves as the master engineering blueprint for students and their Antigravity AI agents collaborating on the \textbf{Name That LLM} Kaggle datathon.
+\section*{Onboarding: What is Kaggle, the Datathon, and How to Join Our Team}
+\begin{itemize}[noitemsep]
+    \item \textbf{What is Kaggle:} Google's global data science and machine learning competition platform, providing competitive leaderboards, cloud GPU environments, and benchmark datasets.
+    \item \textbf{What is the Datathon:} \href{https://www.kaggle.com/competitions/name-that-llm}{Name That LLM} is a global featured competition hosted by Google LLC (\$50,000 prize pool) to attribute short text passages to one of 18 frontier LLMs. It serves as our official 5th-Semester Deep Learning Lab \& Course Project.
+    \item \textbf{Public vs. Private Leaderboard (The "Shakeup"):} Public score is calculated on $\sim 20\text{--}30\%$ of the test set. Final grades and prizes are decided exclusively on the secret remaining $\sim 70\text{--}80\%$ private test set. Always trust local 5-Fold \texttt{GroupKFold} over public LB!
+    \item \textbf{How to Join the Official Team:}
+    \begin{enumerate}[noitemsep]
+        \item Register at \href{https://www.kaggle.com}{kaggle.com} and copy your Kaggle Username.
+        \item Visit \href{https://www.kaggle.com/competitions/name-that-llm}{the competition page} and click \textbf{"Join Competition"} to accept rules.
+        \item Send your username to Sarosh (Team Lead) to receive a team invite under the \textbf{Team} tab.
+        \item Clone the repo: \texttt{git clone https://github.com/saroshkumar-ops/Name-that-LLM.git}.
+    \end{enumerate}
+    \item \textbf{Daily Submission Limit:} Exactly \textbf{1 submission per teammate per day} (5 submissions per day maximum for the entire team).
+\end{itemize}
+
+\section*{Directives for Antigravity AI Agents}
 \begin{itemize}[noitemsep]
     \item \textbf{Zero Data Leakage:} Always evaluate using 5-Fold \texttt{GroupKFold} on \texttt{prompt\_id}.
-    \item \textbf{Submission Budget:} Maximum \textbf{1 submission per teammate per day} (5 total team submissions per day on Kaggle).
-    \item \textbf{Evaluation Metric:} Balanced Accuracy across 18 candidate frontier LLMs.
-    \item \textbf{Code Competition Format:} Must output \texttt{submission.parquet} via an offline notebook ($\le 9$ hrs GPU runtime, Internet OFF).
+    \item \textbf{Code Competition Format:} Output \texttt{submission.parquet} via an offline Kaggle Notebook ($\le 9$ hrs GPU runtime, Internet OFF).
+    \item \textbf{Explainability:} Every model architecture and hyperparameter choice must be conceptually explained to the student for university review defense.
 \end{itemize}
 
 \section{Problem Formulation \& Domain Analysis (For "Sir")}

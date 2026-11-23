@@ -9,6 +9,78 @@
 
 ---
 
+## 🌟 Onboarding: What is Kaggle, What is this Datathon, and How to Join Our Team
+
+Welcome to the team! If you just cloned this repository or opened this guide, this section walks you through everything you need to know about the platform, the competition format, and how to join our official squad.
+
+### 1. What is Kaggle?
+**Kaggle** (a subsidiary of Google) is the world’s premier competitive data science and machine learning platform. It hosts global competitions where enterprises, research labs, and academic institutions publish challenging real-world problems alongside massive datasets. Competitors from around the world build machine learning models, test them against hidden benchmark data, and compete on a live global leaderboard. Kaggle also provides free cloud compute (GPUs/TPUs) and an active community sharing research notebooks and discussion papers.
+
+### 2. What is this Datathon ("Name That LLM")?
+* **The Competition:** [Name That LLM](https://www.kaggle.com/competitions/name-that-llm/overview) is a featured global AI competition hosted and sponsored by **Google LLC** with a **$50,000 prize pool**.
+* **The Core Objective:** Modern Large Language Models (LLMs) have become ubiquitous, but can we identify *which* specific AI model wrote a given piece of text? In this datathon, we are provided with short text passages (40–250 words) and must build deep learning classifiers to attribute each passage to one of **18 frontier models** (from Google, OpenAI, Anthropic, Qwen, Zhipu AI, and Moonshot AI).
+* **The Course Connection:** This datathon serves as our official **5th-Semester Deep Learning Lab & Course Project (26ECSP309 / 26ECSC309) at KLE Technological University**. We will progress from foundational NLP baselines to state-of-the-art Transformer architectures (DeBERTa-v3, LoRA, and Late Fusion) while maintaining competitive standing on the global leaderboard.
+
+### 3. How Does a Kaggle Competition Actually Work?
+Understanding the competition mechanics is critical to avoid costly mistakes:
+
+#### A. Public vs. Private Leaderboard & The Infamous "Shakeup"
+* **Public Leaderboard:** When you submit a model, your score is immediately calculated on roughly **20% to 30% of the test set**. This score is visible to everyone and gives rapid feedback during development.
+* **Private Leaderboard:** The remaining **70% to 80% of the test data** is strictly hidden until the exact second the competition ends. The final rankings, winners, and academic evaluation are determined **solely by the Private Leaderboard**.
+* **Beware the "Shakeup":** Teams that obsess over tweaking models just to get a +0.001 boost on the Public Leaderboard often overfit to that specific sample. When the competition closes, they experience a massive drop in rank (the "shakeup"). 
+  * **Our North Star:** We trust our local **5-Fold `GroupKFold` Cross-Validation (CV)** as our single source of truth. If a model improves CV, it will generalize to the private leaderboard.
+
+#### B. The Code Competition Rerun Protocol
+* This is a **Code Competition** (not a file upload competition). You **cannot** simply upload a CSV/Parquet file from your browser.
+* You submit a **Kaggle Notebook** that reads `/kaggle/input/competitions/name-that-llm/test.csv`, runs your trained pipeline, and outputs `./submission.parquet`.
+* When you click "Submit", Kaggle spins up an isolated virtual machine, turns **INTERNET STRICTLY OFF**, swaps out the dummy test file with the secret ~4,000-row test set, and re-executes your entire code.
+* The execution must complete within **9 hours on GPU**.
+
+#### C. The Team Submission Pool (5 Submissions/Day)
+* Kaggle enforces a hard limit of **5 submissions per calendar day per team**.
+* **Our Team Rule:** Each teammate has a budget of **at most ONE submission per day**. You can experiment locally as much as you want, but only submit when local 5-fold CV confirms an improvement over our team best!
+* Before the competition closes, our team selects up to **2 final submissions** for private leaderboard judging.
+
+---
+
+### 4. Step-by-Step: How to Join Kaggle & Our Official Team
+
+Follow these 4 steps to get completely onboarded:
+
+#### Step 1: Create Your Kaggle Account
+1. Visit [https://www.kaggle.com](https://www.kaggle.com) and click **Register** (sign up with your university or personal Google account).
+2. Complete your profile and note down your **Kaggle Username** (found under your profile icon in the top right).
+
+#### Step 2: Accept the Competition Rules (MANDATORY)
+1. Navigate to the competition page: [https://www.kaggle.com/competitions/name-that-llm](https://www.kaggle.com/competitions/name-that-llm).
+2. Click the black **"Join Competition"** button.
+3. Read and click **"I Understand and Accept"** to accept the official competition rules.
+   > ⚠️ **Warning:** If you do not accept the competition rules under your own account, the team leader cannot add you to the team!
+
+#### Step 3: Join Our Official Kaggle Team
+1. Send your **Kaggle Username** to Sarosh (Team Leader).
+2. Sarosh will navigate to the competition **Team Tab** (`https://www.kaggle.com/competitions/name-that-llm/team`), enter your username under *"Invite Team Members"*, and send the invitation.
+3. Open your Kaggle notifications (bell icon at top right) or visit the competition **Team Tab** to accept the team invitation.
+4. Once merged, our team name and profile will be unified on the global leaderboard.
+
+#### Step 4: Clone the Repo & Setup Your Local Environment
+Clone our shared GitHub repository into your local workspace:
+```bash
+git clone https://github.com/saroshkumar-ops/Name-that-LLM.git
+cd Name-that-LLM
+pip install -r requirements.txt
+```
+Place the competition dataset inside the `data/` folder:
+```
+data/
+├── train.csv
+├── test.csv
+└── sample_submission.parquet
+```
+Now you are ready to explore locally, train models, and work with your Antigravity agent!
+
+---
+
 ## 🤖 Directives for the Antigravity AI Agent (LLM Persona Prompt)
 
 ```text
