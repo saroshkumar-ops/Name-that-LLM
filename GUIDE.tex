@@ -1,0 +1,81 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+}
+
+\title{\textbf{Master Engineering Guide: Name That LLM\\Kaggle Datathon \& Deep Learning Course Project}}
+\author{\textbf{KLE Technological University} -- Department of Computer Science \& Engineering\\5th Semester Deep Learning Lab (26ECSP309) \& Course (26ECSC309)}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Executive Summary \& Directives for AI Agents}
+This document serves as the master engineering blueprint for students and their Antigravity AI agents collaborating on the \textbf{Name That LLM} Kaggle datathon.
+\begin{itemize}[noitemsep]
+    \item \textbf{Zero Data Leakage:} Always evaluate using 5-Fold \texttt{GroupKFold} on \texttt{prompt\_id}.
+    \item \textbf{Submission Budget:} Maximum \textbf{1 submission per teammate per day} (5 total team submissions per day on Kaggle).
+    \item \textbf{Evaluation Metric:} Balanced Accuracy across 18 candidate frontier LLMs.
+    \item \textbf{Code Competition Format:} Must output \texttt{submission.parquet} via an offline notebook ($\le 9$ hrs GPU runtime, Internet OFF).
+\end{itemize}
+
+\section{Problem Formulation \& Domain Analysis (For "Sir")}
+The task is formulated as \textbf{Closed-World Multi-Class Authorship Attribution (AA)} across 18 frontier models from 6 AI labs (OpenAI, Google, Anthropic, Qwen, Zhipu AI, Moonshot AI).
+
+\subsection*{The Fundamental Constraint: Unseen Prompts}
+In \texttt{train.csv}, models answered 150 prompt topics. The private test set contains $\sim 4,000$ passages from completely novel, unseen prompts. 
+Standard NLP models fail because they memorize \textbf{topical semantics} rather than \textbf{authorship stylometry}. Isolating prompt groups via \texttt{GroupKFold} is mandatory.
+
+\subsection*{The Metric: Balanced Accuracy Score}
+\[
+\text{Balanced Accuracy} = \frac{1}{K} \sum_{k=1}^{18} \text{Recall}_k = \frac{1}{18} \sum_{k=1}^{18} \frac{TP_k}{TP_k + FN_k}
+\]
+Balanced Accuracy treats all 18 classes with equal weight, heavily penalizing models that allow confident classes to cannibalize quieter classes.
+
+\section{Phase 1: Baseline \& Lesson-Plan (LP) Approaches}
+Our foundational pipeline extracts 24 continuous, non-topical stylometric features (punctuation frequencies, Type-Token Ratio, sentence length distributions) paired with 70,000 multi-scale N-gram TF-IDF representations.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Model Iteration} & \textbf{Architecture} & \textbf{5-Fold GroupKFold Acc} & \textbf{Status} \\
+\midrule
+v0: Random Chance & Uniform Guessing ($1/18$) & 0.0556 (5.56\%) & Theoretical Floor \\
+v1: Basic TF-IDF & Ridge (Char [3,5] + Word [1,2]) & 0.2978 (29.78\%) & Initial Benchmark \\
+v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & Major Feature Jump \\
+\textbf{v3: Multi-Paradigm Blend} & \textbf{Dual Linear + Hierarchical + LightGBM} & \textbf{0.3634 (36.34\%)} & \textbf{Current Baseline} \\
+\bottomrule
+\end{tabular}
+\caption{Cross-Validation Progression across 150 Unseen Prompt Groups}
+\end{table}
+
+\section{Phase 2: Advanced Competitive Deep Learning (Climbing to Top 10\%)}
+\begin{enumerate}[noitemsep]
+    \item \textbf{DeBERTa-v3 with Disentangled Attention:} Evaluates content and relative position vectors separately, capturing sentence rhythm and punctuation cadence far better than BERT or RoBERTa.
+    \item \textbf{LoRA (Low-Rank Adaptation, $r=8, \alpha=16$):} Decomposes attention weight updates $W = W_0 + \frac{\alpha}{r}BA$, reducing trainable parameters by $>98\%$ and fitting within Kaggle GPU limits.
+    \item \textbf{Neural Token Perplexity Features:} Extracting cross-entropy loss under open-weight models (Qwen2.5, GLM-4) to exploit intrinsic family likelihoods.
+    \item \textbf{Late Fusion Ensembling:} Probability blending across Transformer, Stylometry, and Perplexity representations.
+\end{enumerate}
+
+\section{Kaggle Offline Submission Protocol}
+\begin{itemize}[noitemsep]
+    \item Submissions must be executed through a Kaggle Notebook with \textbf{Internet OFF}.
+    \item Read test data from \texttt{/kaggle/input/competitions/name-that-llm/test.csv}.
+    \item Save output directly to \texttt{./submission.parquet} with columns \texttt{['id', 'model']}.
+    \item Authenticate Kaggle CLI locally via \texttt{kaggle.json} or environment variable \texttt{KAGGLE\_API\_TOKEN}.
+\end{itemize}
+
+\end{document}
