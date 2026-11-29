@@ -127,7 +127,7 @@ def run_deberta_pipeline(
 
     for fold, (train_idx, val_idx) in enumerate(gkf.split(train_df, y, groups=groups), 1):
         fold_start = time.time()
-        print(f"\n--- [Fold {fold} / {n_splits}] (30 unseen prompts, {len(val_idx)} val samples) ---")
+        print(f"\n--- [Fold {fold} / {n_splits}] (30 unseen prompts, {len(val_idx)} val samples) ---", flush=True)
 
         train_sub = train_df.iloc[train_idx]
         val_sub = train_df.iloc[val_idx]
@@ -138,18 +138,26 @@ def run_deberta_pipeline(
         train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
         val_loader = DataLoader(val_ds, batch_size=batch_size * 2, shuffle=False)
 
-        # Initialize base model
+        # Initialize base model with explicit FP32 master weights
         base_model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=18)
+        base_model = base_model.to(torch.float32)
         
-        # Apply LoRA Adapter
+        # Apply LoRA Adapter and retain FP32 classification head
         peft_config = LoraConfig(
             task_type=TaskType.SEQ_CLS,
             r=8,
             lora_alpha=16,
             lora_dropout=0.1,
-            target_modules=["query_proj", "value_proj"]
+            target_modules=["query_proj", "value_proj"],
+            modules_to_save=["classifier"]
         )
-        model = get_peft_model(base_model, peft_config).to(device)
+        model = get_peft_model(base_model, peft_config)
+
+        for param in model.parameters():
+            if param.requires_grad:
+                param.data = param.data.to(torch.float32)
+
+        model = model.to(device)
 
         if fold == 1:
             model.print_trainable_parameters()
@@ -173,7 +181,7 @@ def run_deberta_pipeline(
                 best_fold_acc = val_acc
                 best_val_probs = val_probs
 
-            print(f"  Epoch {epoch}/{epochs} ({time.time() - ep_start:.1f}s) - Train Loss: {train_loss:.4f} | Val Balanced Acc: {val_acc:.5f}{' 🌟 (Best)' if val_acc == best_fold_acc else ''}")
+            print(f"  Epoch {epoch}/{epochs} ({time.time() - ep_start:.1f}s) - Train Loss: {train_loss:.4f} | Val Balanced Acc: {val_acc:.5f}{' 🌟 (Best)' if val_acc == best_fold_acc else ''}", flush=True)
 
         oof_probs[val_idx] = best_val_probs
         fold_scores.append(best_fold_acc)
@@ -181,7 +189,7 @@ def run_deberta_pipeline(
         # Predict on test set using best fold model
         test_fold_probs = evaluate(model, test_loader, device)
         test_probs += test_fold_probs / n_splits
-        print(f"Fold {fold} finished in {time.time() - fold_start:.1f}s. Peak Balanced Acc: {best_fold_acc:.5f}")
+        print(f"Fold {fold} finished in {time.time() - fold_start:.1f}s. Peak Balanced Acc: {best_fold_acc:.5f}", flush=True)
 
         # Clean memory
         del model, base_model, optimizer, scheduler
