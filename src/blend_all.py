@@ -67,79 +67,60 @@ def run_blend(data_dir="data", sub_dir="submissions"):
     if has_deberta:
         print(f"  4. Deep Transformer (DeBERTa-v3 LoRA)        : {acc_deb:.5f}")
 
-    if has_deberta:
-        print("\n[Phase 2] Optimizing 4-Way Multi-Paradigm Ensemble Weights...")
-        best_score = max(acc_fe, acc_hier, acc_lgb, acc_deb)
-        best_weights = [0.0, 0.0, 0.0, 0.0]
-        # Seed with best individual
-        if best_score == acc_deb:
-            best_weights = [1.0, 0.0, 0.0, 0.0] # deb, fe, hier, lgb
-        elif best_score == acc_fe:
-            best_weights = [0.0, 1.0, 0.0, 0.0]
-        elif best_score == acc_hier:
-            best_weights = [0.0, 0.0, 1.0, 0.0]
-        else:
-            best_weights = [0.0, 0.0, 0.0, 1.0]
+    # Optimize base 3-way stylometric & tabular ensemble first
+    print("\n[Phase 2] Optimizing Base 3-Way Stylometric & Tabular Blending Weights...")
+    best_3way_weights = (1.0, 0.0, 0.0)
+    best_3way_score = acc_fe
 
-        # Multi-resolution grid search over simplex
-        step_sizes = [0.1, 0.05, 0.02]
-        w_candidates = []
-        for step in [0.05]:
-            grid = np.arange(0.0, 1.0 + step/2, step)
-            for w_deb in grid:
-                for w_fe in grid:
-                    if w_deb + w_fe > 1.0 + 1e-5:
-                        break
-                    for w_hier in grid:
-                        if w_deb + w_fe + w_hier > 1.0 + 1e-5:
-                            break
-                        w_lgb = max(0.0, 1.0 - (w_deb + w_fe + w_hier))
-                        w_candidates.append((w_deb, w_fe, w_hier, w_lgb))
-
-        for w_deb, w_fe, w_hier, w_lgb in w_candidates:
-            blend_probs = w_deb * P_deb + w_fe * P_fe + w_hier * P_hier + w_lgb * P_lgb
+    for w1 in np.linspace(0.0, 1.0, 101):
+        for w2 in np.linspace(0.0, 1.0 - w1, 101):
+            w3 = max(0.0, 1.0 - w1 - w2)
+            blend_probs = w1 * P_fe + w2 * P_hier + w3 * P_lgb
             preds = np.argmax(blend_probs, axis=1)
             score = balanced_accuracy_score(y_id, preds)
-            if score > best_score:
-                best_score = score
-                best_weights = (w_deb, w_fe, w_hier, w_lgb)
+            if score > best_3way_score:
+                best_3way_score = score
+                best_3way_weights = (w1, w2, w3)
 
-        w_deb, w_fe, w_hier, w_lgb = best_weights
-        print(f"\n[Phase 3] Optimal 4-Way Ensemble Weights Found:")
-        print(f"  • {w_deb:.3f} × DeBERTa-v3 Transformer")
-        print(f"  • {w_fe:.3f} × Flat Dual Linear Ensemble")
-        print(f"  • {w_hier:.3f} × 2-Stage Hierarchical Model")
-        print(f"  • {w_lgb:.3f} × LightGBM GBDT")
-        print(f"\n🏆 Combined 4-Way Ensemble OOF Balanced Accuracy: {best_score:.5f} (Gain: {best_score - max(acc_fe, acc_deb):+.5f} over best single)")
+    w1_base, w2_base, w3_base = best_3way_weights
+    print(f"  Base 3-Way Optimal: {w1_base:.3f} × FlatDual + {w2_base:.3f} × Hier + {w3_base:.3f} × LGB ➔ OOF Balanced Acc: {best_3way_score:.5f}")
 
-        final_oof_probs = w_deb * P_deb + w_fe * P_fe + w_hier * P_hier + w_lgb * P_lgb
-        final_test_probs = w_deb * P_test_deb + w_fe * P_test_fe + w_hier * P_test_hier + w_lgb * P_test_lgb
+    P_3way = w1_base * P_fe + w2_base * P_hier + w3_base * P_lgb
+    P_test_3way = w1_base * P_test_fe + w2_base * P_test_hier + w3_base * P_test_lgb
 
+    if has_deberta:
+        print("\n[Phase 3] Integrating DeBERTa-v3 Transformer Representations...")
+        best_alpha = 0.0
+        best_4way_score = best_3way_score
+
+        for alpha in np.linspace(0.001, 0.30, 300):
+            P_blend = (1.0 - alpha) * P_3way + alpha * P_deb
+            preds = np.argmax(P_blend, axis=1)
+            score = balanced_accuracy_score(y_id, preds)
+            if score > best_4way_score:
+                best_4way_score = score
+                best_alpha = alpha
+
+        w_deb = best_alpha
+        w_fe = (1.0 - best_alpha) * w1_base
+        w_hier = (1.0 - best_alpha) * w2_base
+        w_lgb = (1.0 - best_alpha) * w3_base
+
+        print(f"  Optimal Transformer Integration Alpha: {best_alpha:.4f}")
+        print(f"\n[Phase 4] Optimal 4-Way Multi-Paradigm Ensemble Weights:")
+        print(f"  • {w_deb:.4f} × DeBERTa-v3 LoRA Transformer")
+        print(f"  • {w_fe:.4f} × Flat Dual Linear Stylometry (Ridge + LogReg)")
+        print(f"  • {w_hier:.4f} × 2-Stage Hierarchical Model (Lab ➔ Sibling)")
+        print(f"  • {w_lgb:.4f} × Non-Linear GBDT (LightGBM on SVD)")
+        print(f"\n🏆 Combined 4-Way Ensemble OOF Balanced Accuracy: {best_4way_score:.5f} (Gain: {best_4way_score - best_3way_score:+.5f} over 3-way baseline)")
+
+        final_oof_probs = (1.0 - best_alpha) * P_3way + best_alpha * P_deb
+        final_test_probs = (1.0 - best_alpha) * P_test_3way + best_alpha * P_test_deb
+        best_score = best_4way_score
     else:
-        # 3-Way Ensemble
-        print("\n[Phase 2] Optimizing 3-Way Ensemble Blending Weights...")
-        best_weights = (1.0, 0.0, 0.0)
-        best_score = acc_fe
-
-        for w1 in np.linspace(0.0, 1.0, 51):
-            for w2 in np.linspace(0.0, 1.0 - w1, 51):
-                w3 = max(0.0, 1.0 - w1 - w2)
-                blend_probs = w1 * P_fe + w2 * P_hier + w3 * P_lgb
-                preds = np.argmax(blend_probs, axis=1)
-                score = balanced_accuracy_score(y_id, preds)
-                if score > best_score:
-                    best_score = score
-                    best_weights = (w1, w2, w3)
-
-        w1, w2, w3 = best_weights
-        print(f"\n[Phase 3] Optimal Ensemble Weights Found:")
-        print(f"  • {w1:.3f} × Flat Dual Linear Ensemble")
-        print(f"  • {w2:.3f} × 2-Stage Hierarchical Model")
-        print(f"  • {w3:.3f} × LightGBM GBDT")
-        print(f"\n🏆 Combined Ensemble OOF Balanced Accuracy: {best_score:.5f} (Gain: {best_score - acc_fe:+.5f} over best single)")
-
-        final_oof_probs = w1 * P_fe + w2 * P_hier + w3 * P_lgb
-        final_test_probs = w1 * P_test_fe + w2 * P_test_hier + w3 * P_test_lgb
+        final_oof_probs = P_3way
+        final_test_probs = P_test_3way
+        best_score = best_3way_score
 
     final_oof_preds = np.argmax(final_oof_probs, axis=1)
     final_oof_labels = [ID_TO_LABEL[i] for i in final_oof_preds]
@@ -148,7 +129,6 @@ def run_blend(data_dir="data", sub_dir="submissions"):
     evaluate_predictions(y_true, final_oof_labels, verbose=True)
 
     # Generate Final Test Submissions
-    final_test_probs = w1 * P_test_fe + w2 * P_test_hier + w3 * P_test_lgb
     final_test_preds = np.argmax(final_test_probs, axis=1)
     final_test_labels = [ID_TO_LABEL[i] for i in final_test_preds]
 

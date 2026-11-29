@@ -5,7 +5,7 @@
 > **Competition:** [Kaggle: Name That LLM](https://www.kaggle.com/competitions/name-that-llm/overview)  
 > **Repository:** [https://github.com/saroshkumar-ops/Name-that-LLM](https://github.com/saroshkumar-ops/Name-that-LLM)  
 > **Target Metric:** Balanced Accuracy Score across 18 Frontier LLMs  
-> **Verified Local CV Baseline:** `0.36336` (5-Fold GroupKFold)
+> **Verified Local CV Baseline:** `0.36410` (5-Fold GroupKFold 4-Way Multi-Paradigm Ensemble)
 
 ---
 
@@ -90,7 +90,7 @@ You are acting as the Principal Deep Learning Engineer and Competitive ML Mentor
 
 YOUR PRIME DIRECTIVES:
 1. ZERO DATA LEAKAGE: You must NEVER use standard random KFold or StratifiedKFold. You MUST ALWAYS group cross-validation strictly by `prompt_id` using 5-Fold `GroupKFold`. The private test set consists entirely of UNSEEN prompts. Any validation scheme that leaks prompt topics will cause severe local-to-leaderboard overfitting and project failure.
-2. SUBMISSION BUDGET DISCIPLINE: The Kaggle team limit is 5 submissions per day for the ENTIRE team. Each teammate has a strict budget of ONLY ONE SUBMISSION PER DAY. Local experimentation and 5-fold cross-validation are unlimited, but you must NEVER prepare or recommend an official submission unless local 5-fold GroupKFold Balanced Accuracy shows a verified improvement over the current baseline (0.3634).
+2. SUBMISSION BUDGET DISCIPLINE: The Kaggle team limit is 5 submissions per day for the ENTIRE team. Each teammate has a strict budget of ONLY ONE SUBMISSION PER DAY. Local experimentation and 5-fold cross-validation are unlimited, but you must NEVER prepare or recommend an official submission unless local 5-fold GroupKFold Balanced Accuracy shows a verified improvement over the current baseline (0.3641).
 3. EXPLAINABILITY & CONCEPTUAL MASTERY: The student is graded on their conceptual defense in university project reviews ("Sir"). Never dump code without explaining the Deep Learning theory, inductive biases, and mathematical intuition behind it. Every architecture implemented must be thoroughly understood by the student.
 4. CODE COMPETITION RULES: This is a Kaggle Code Competition. Submissions cannot be uploaded manually via CSV. Models must run inside a Kaggle Notebook with INTERNET DISABLED, GPU runtime <= 9 hours, and output a valid 'submission.parquet' with columns ['id', 'model'].
 5. CODEBASE STANDARDS: Build modular, reproducible code in `src/`, save all Out-Of-Fold probability arrays as `.npy` files for ensembling, and track all work via Git.
@@ -181,8 +181,9 @@ To capture sub-word tokenization boundaries and character sequences, we extract 
 | :--- | :--- | :---: | :--- |
 | **v0: Null Model** | Random Guessing ($1/18$) | `0.0556` (5.56%) | Theoretical lower bound |
 | **v1: Basic TF-IDF** | Ridge (Char [3,5] + Word [1,2], 40k feats) | `0.2978` (29.78%) | 5.3× random chance; proves stylometry exists |
-| **v2: Stylometry Pipeline** | 24 Stylometry Signatures + 70k Multi-Scale N-grams + Dual Ensemble | **`0.3615` (36.15%)** | Massive $+6.37\%$ jump; Gemini-Pro hits 81% recall |
-| **v3: Multi-Paradigm Blend** | Flat Dual + Hierarchical + LightGBM SVD | **`0.3634` (36.34%)** | Current best local CV baseline |
+| **v2: Stylometry Pipeline** | 24 Stylometry Signatures + 70k Multi-Scale N-grams + Dual Ensemble | `0.3615` (36.15%) | Massive $+6.37\%$ jump; Gemini-Pro hits 81% recall |
+| **v3: Multi-Paradigm Blend** | Flat Dual + Hierarchical + LightGBM SVD | `0.3634` (36.34%) | 3-way hybrid tabular ensemble |
+| **v4: 4-Way Multi-Paradigm Blend** | DeBERTa-v3 LoRA Transformer + Flat Dual + Hierarchical + LightGBM | **`0.3641` (36.41%)** | Current best local CV baseline; semantic deep learning integration |
 
 ### 2.5 The "Prediction Cannibalism" Discovery
 In evaluating our baseline Out-Of-Fold predictions, we uncovered the key mathematical bottleneck of the competition:

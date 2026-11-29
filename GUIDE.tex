@@ -69,7 +69,8 @@ Our foundational pipeline extracts 24 continuous, non-topical stylometric featur
 v0: Random Chance & Uniform Guessing ($1/18$) & 0.0556 (5.56\%) & Theoretical Floor \\
 v1: Basic TF-IDF & Ridge (Char [3,5] + Word [1,2]) & 0.2978 (29.78\%) & Initial Benchmark \\
 v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & Major Feature Jump \\
-\textbf{v3: Multi-Paradigm Blend} & \textbf{Dual Linear + Hierarchical + LightGBM} & \textbf{0.3634 (36.34\%)} & \textbf{Current Baseline} \\
+v3: Multi-Paradigm Blend & Dual Linear + Hierarchical + LightGBM & 0.3634 (36.34\%) & Tabular Ensemble \\
+\textbf{v4: 4-Way Multi-Paradigm Blend} & \textbf{DeBERTa-v3 LoRA + Dual Stylometry + Hier + LGB} & \textbf{0.3641 (36.41\%)} & \textbf{Current Best Baseline} \\
 \bottomrule
 \end{tabular}
 \caption{Cross-Validation Progression across 150 Unseen Prompt Groups}
