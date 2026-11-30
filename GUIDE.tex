@@ -62,15 +62,15 @@ Our foundational pipeline extracts 24 continuous, non-topical stylometric featur
 
 \begin{table}[h]
 \centering
-\begin{tabular}{@{}llcc@{}}
+\begin{tabular}{@{}llccc@{}}
 \toprule
-\textbf{Model Iteration} & \textbf{Architecture} & \textbf{5-Fold GroupKFold Acc} & \textbf{Status} \\
+\textbf{Model Iteration} & \textbf{Architecture} & \textbf{5-Fold GroupKFold Acc} & \textbf{Kaggle Public LB} & \textbf{Status} \\
 \midrule
-v0: Random Chance & Uniform Guessing ($1/18$) & 0.0556 (5.56\%) & Theoretical Floor \\
-v1: Basic TF-IDF & Ridge (Char [3,5] + Word [1,2]) & 0.2978 (29.78\%) & Initial Benchmark \\
-v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & Major Feature Jump \\
-v3: Multi-Paradigm Blend & Dual Linear + Hierarchical + LightGBM & 0.3634 (36.34\%) & Tabular Ensemble \\
-\textbf{v4: 4-Way Multi-Paradigm Blend} & \textbf{DeBERTa-v3 LoRA + Dual Stylometry + Hier + LGB} & \textbf{0.3641 (36.41\%)} & \textbf{Current Best Baseline} \\
+v0: Random Chance & Uniform Guessing ($1/18$) & 0.0556 (5.56\%) & -- & Theoretical Floor \\
+v1: Basic TF-IDF & Ridge (Char [3,5] + Word [1,2]) & 0.2978 (29.78\%) & -- & Initial Benchmark \\
+v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & \textbf{0.3410 (34.10\%)} & \textbf{Scored (Ref: 59163159)} \\
+v3: Multi-Paradigm Blend & Dual Linear + Hierarchical + LightGBM & 0.3634 (36.34\%) & -- & Tabular Ensemble \\
+\textbf{v4: 4-Way Multi-Paradigm Blend} & \textbf{DeBERTa-v3 LoRA + Dual Stylometry + Hier + LGB} & \textbf{0.3641 (36.41\%)} & \textbf{Pending} & \textbf{Current Best Local CV} \\
 \bottomrule
 \end{tabular}
 \caption{Cross-Validation Progression across 150 Unseen Prompt Groups}

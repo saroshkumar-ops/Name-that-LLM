@@ -177,13 +177,13 @@ To capture sub-word tokenization boundaries and character sequences, we extract 
 
 ### 2.4 Baseline Score Progression Table (Document This for "Sir")
 
-| Experiment / Submission | Architecture | 5-Fold GroupKFold Balanced Acc | Notes / Academic Finding |
-| :--- | :--- | :---: | :--- |
-| **v0: Null Model** | Random Guessing ($1/18$) | `0.0556` (5.56%) | Theoretical lower bound |
-| **v1: Basic TF-IDF** | Ridge (Char [3,5] + Word [1,2], 40k feats) | `0.2978` (29.78%) | 5.3× random chance; proves stylometry exists |
-| **v2: Stylometry Pipeline** | 24 Stylometry Signatures + 70k Multi-Scale N-grams + Dual Ensemble | `0.3615` (36.15%) | Massive $+6.37\%$ jump; Gemini-Pro hits 81% recall |
-| **v3: Multi-Paradigm Blend** | Flat Dual + Hierarchical + LightGBM SVD | `0.3634` (36.34%) | 3-way hybrid tabular ensemble |
-| **v4: 4-Way Multi-Paradigm Blend** | DeBERTa-v3 LoRA Transformer + Flat Dual + Hierarchical + LightGBM | **`0.3641` (36.41%)** | Current best local CV baseline; semantic deep learning integration |
+| Experiment / Submission | Architecture | 5-Fold GroupKFold Balanced Acc | Kaggle Public LB | Notes / Academic Finding |
+| :--- | :--- | :---: | :---: | :--- |
+| **v0: Null Model** | Random Guessing ($1/18$) | `0.0556` (5.56%) | — | Theoretical lower bound |
+| **v1: Basic TF-IDF** | Ridge (Char [3,5] + Word [1,2], 40k feats) | `0.2978` (29.78%) | — | 5.3× random chance; proves stylometry exists |
+| **v2: Stylometry Pipeline** | 24 Stylometry Signatures + 70k Multi-Scale N-grams + Dual Ensemble | `0.3615` (36.15%) | **`0.3410` (34.10%)** | First official submission (Ref: 59163159); verifies leak-free CV |
+| **v3: Multi-Paradigm Blend** | Flat Dual + Hierarchical + LightGBM SVD | `0.3634` (36.34%) | — | 3-way hybrid tabular ensemble |
+| **v4: 4-Way Multi-Paradigm Blend** | DeBERTa-v3 LoRA Transformer + Flat Dual + Hierarchical + LightGBM | **`0.3641` (36.41%)** | Pending | Current best local CV baseline; semantic deep learning integration |
 
 ### 2.5 The "Prediction Cannibalism" Discovery
 In evaluating our baseline Out-Of-Fold predictions, we uncovered the key mathematical bottleneck of the competition:
