@@ -1,0 +1,19 @@
+{
+  "id": "saroshkumar2006/name-that-llm-multimodal-deberta-v3-ensemble",
+  "title": "Name That LLM Multimodal DeBERTa v3 Ensemble",
+  "code_file": "submission_pipeline_v3_gpu.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "eric0045/microsoft-deberta-v3-small-local"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

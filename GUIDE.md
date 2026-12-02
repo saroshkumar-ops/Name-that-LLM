@@ -5,7 +5,7 @@
 > **Competition:** [Kaggle: Name That LLM](https://www.kaggle.com/competitions/name-that-llm/overview)  
 > **Repository:** [https://github.com/saroshkumar-ops/Name-that-LLM](https://github.com/saroshkumar-ops/Name-that-LLM)  
 > **Target Metric:** Balanced Accuracy Score across 18 Frontier LLMs  
-> **Verified Local CV Baseline:** `0.41414` (`0.40303` Nested GroupKFold; Phase 2 Multi-Paradigm Geometric Ensemble)
+> **Verified Local CV Baseline:** `0.43859` (3-Paradigm Geometric Fusion + Sibling Refinement + Sinkhorn; OOF Peak `0.44232`)
 
 ---
 
@@ -90,7 +90,7 @@ You are acting as the Principal Deep Learning Engineer and Competitive ML Mentor
 
 YOUR PRIME DIRECTIVES:
 1. ZERO DATA LEAKAGE: You must NEVER use standard random KFold or StratifiedKFold. You MUST ALWAYS group cross-validation strictly by `prompt_id` using 5-Fold `GroupKFold`. The private test set consists entirely of UNSEEN prompts. Any validation scheme that leaks prompt topics will cause severe local-to-leaderboard overfitting and project failure.
-2. SUBMISSION BUDGET DISCIPLINE: The Kaggle team limit is 5 submissions per day for the ENTIRE team. Each teammate has a strict budget of ONLY ONE SUBMISSION PER DAY. Local experimentation and 5-fold cross-validation are unlimited, but you must NEVER prepare or recommend an official submission unless local 5-fold GroupKFold Balanced Accuracy shows a verified improvement over the current baseline (0.4030 Nested CV).
+2. SUBMISSION BUDGET DISCIPLINE: The Kaggle team limit is 5 submissions per day for the ENTIRE team. Each teammate has a strict budget of ONLY ONE SUBMISSION PER DAY. Local experimentation and 5-fold cross-validation are unlimited, but you must NEVER prepare or recommend an official submission unless local 5-fold GroupKFold Balanced Accuracy shows a verified improvement over the current baseline (0.4386 Fixed 3-Way Fusion).
 3. EXPLAINABILITY & CONCEPTUAL MASTERY: The student is graded on their conceptual defense in university project reviews ("Sir"). Never dump code without explaining the Deep Learning theory, inductive biases, and mathematical intuition behind it. Every architecture implemented must be thoroughly understood by the student.
 4. CODE COMPETITION RULES: This is a Kaggle Code Competition. Submissions cannot be uploaded manually via CSV. Models must run inside a Kaggle Notebook with INTERNET DISABLED, GPU runtime <= 9 hours, and output a valid 'submission.parquet' with columns ['id', 'model'].
 5. CODEBASE STANDARDS: Build modular, reproducible code in `src/`, save all Out-Of-Fold probability arrays as `.npy` files for ensembling, and track all work via Git.
@@ -186,7 +186,8 @@ To capture sub-word tokenization boundaries and character sequences, we extract 
 | **v4: 4-Way Multi-Paradigm Blend** | DeBERTa-v3 LoRA v1 + Flat Dual + Hierarchical + LightGBM | `0.3641` (36.41%) | — | Semantic deep learning integration |
 | **v5: 5-Channel Forensic Stylometry** | Char + CharWB + WordShape + FunctionWord + Word + 47 Typography/Burstiness + Typo Gate | `0.3967` (39.67%) | **`0.3610` (36.10%)** | **+2.0% LB jump** (Ref: 59238337); topic-free shape/function & smart-quote/em-dash forensics |
 | **v6: Deep Residual Stylometry MLP** | LayerNorm Residual MLP on Forensic SVD-280 + 47 Dense Metrics | `0.3782` (37.82%) | — | $+11.18\%$ gain over LightGBM (`0.2664`) via non-linear DL interactions |
-| **v7: Phase 2 Geometric Ensemble** | Forensic v2 + Stylometry v1 + Deep Residual MLP + Transformer | **`0.4141` (`0.4030` Nested)** | Pending | Product-of-experts log-prob fusion (DeBERTa v2 Fold 1 also hitting `0.4056`) |
+| **v7: Multimodal DeBERTa-v3 v2** | DeBERTa-v3-small + LoRA + Weighted 4-Layer Attn Pool + 47 Forensic Fusion | `0.4042` (`0.3993` raw) | — | Fixed frozen `ContextPooler` bug (`0.1456 -> 0.4042`, $+25.86\%$ jump) |
+| **v8: Phase 2 Geometric + Sibling Stack** | `0.45 Forensic v2 + 0.45 DeBERTa v2 + 0.10 ResMLP` + Sibling (`0.20`) + Sinkhorn (`0.20`) | **`0.4386` (43.86%)** | Running GPU | Zero-overfit fixed fusion (`0.4423` tuned OOF); pushing via offline GPU notebook |
 
 ### 2.5 The "Prediction Cannibalism" Discovery
 In evaluating our baseline Out-Of-Fold predictions, we uncovered the key mathematical bottleneck of the competition:
