@@ -68,9 +68,12 @@ Our foundational pipeline extracts 24 continuous, non-topical stylometric featur
 \midrule
 v0: Random Chance & Uniform Guessing ($1/18$) & 0.0556 (5.56\%) & -- & Theoretical Floor \\
 v1: Basic TF-IDF & Ridge (Char [3,5] + Word [1,2]) & 0.2978 (29.78\%) & -- & Initial Benchmark \\
-v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & \textbf{0.3410 (34.10\%)} & \textbf{Scored (Ref: 59163159)} \\
+v2: Stylometry Pipeline & 24 Dense Features + Multi-Scale N-grams & 0.3615 (36.15\%) & 0.3410 (34.10\%) & Scored (Ref: 59163159) \\
 v3: Multi-Paradigm Blend & Dual Linear + Hierarchical + LightGBM & 0.3634 (36.34\%) & -- & Tabular Ensemble \\
-\textbf{v4: 4-Way Multi-Paradigm Blend} & \textbf{DeBERTa-v3 LoRA + Dual Stylometry + Hier + LGB} & \textbf{0.3641 (36.41\%)} & \textbf{Pending} & \textbf{Current Best Local CV} \\
+v4: 4-Way Blend v1 & DeBERTa LoRA v1 + Dual + Hier + LGB & 0.3641 (36.41\%) & -- & Initial DL Integration \\
+\textbf{v5: 5-Ch Forensic v2} & \textbf{Shape + Function + 47 Forensics + Typo Gate} & \textbf{0.3967 (39.67\%)} & \textbf{0.3610 (36.10\%)} & \textbf{+2.0\% LB (Ref: 59238337)} \\
+v6: Residual Style MLP & LayerNorm ResMLP (SVD-280 + 47 Forensics) & 0.3782 (37.82\%) & -- & +11.2\% over LightGBM \\
+\textbf{v7: Phase 2 Geometric} & \textbf{Forensic v2 + Style v1 + ResMLP + Transformer} & \textbf{0.4141 (0.4030 Nest)} & \textbf{Pending} & \textbf{Current Best Local CV} \\
 \bottomrule
 \end{tabular}
 \caption{Cross-Validation Progression across 150 Unseen Prompt Groups}
