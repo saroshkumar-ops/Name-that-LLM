@@ -1,0 +1,20 @@
+{
+  "id": "saroshkumar2006/name-that-llm-v4-modernbert-deberta-ensemble",
+  "title": "Name That LLM v4 ModernBERT DeBERTa Ensemble",
+  "code_file": "submission_pipeline_v4_gpu.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "eric0045/microsoft-deberta-v3-small-local",
+    "k1y0sh1/ntl-modernbert-base-hf"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

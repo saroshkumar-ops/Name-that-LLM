@@ -187,7 +187,8 @@ To capture sub-word tokenization boundaries and character sequences, we extract 
 | **v5: 5-Channel Forensic Stylometry** | Char + CharWB + WordShape + FunctionWord + Word + 47 Typography/Burstiness + Typo Gate | `0.3967` (39.67%) | **`0.3610` (36.10%)** | **+2.0% LB jump** (Ref: 59238337); topic-free shape/function & smart-quote/em-dash forensics |
 | **v6: Deep Residual Stylometry MLP** | LayerNorm Residual MLP on Forensic SVD-280 + 47 Dense Metrics | `0.3782` (37.82%) | — | $+11.18\%$ gain over LightGBM (`0.2664`) via non-linear DL interactions |
 | **v7: Multimodal DeBERTa-v3 v2** | DeBERTa-v3-small + LoRA + Weighted 4-Layer Attn Pool + 47 Forensic Fusion | `0.4042` (`0.3993` raw) | — | Fixed frozen `ContextPooler` bug (`0.1456 -> 0.4042`, $+25.86\%$ jump) |
-| **v8: Phase 2 Geometric + Sibling Stack** | `0.45 Forensic v2 + 0.45 DeBERTa v2 + 0.10 ResMLP` + Sibling (`0.20`) + Sinkhorn (`0.20`) | **`0.4386` (43.86%)** *(Kaggle GPU: `0.4153`)* | `PENDING` (Ref: `59254064`) | Zero-overfit fixed fusion (`0.4423` tuned OOF); offline Kaggle GPU pipeline complete |
+| **v8: Phase 2 Geometric + Sibling Stack** | `0.45 Forensic v2 + 0.45 DeBERTa v2 + 0.10 ResMLP` + Sibling (`0.20`) + Sinkhorn (`0.20`) | **`0.4386` (43.86%)** *(Kaggle GPU: `0.4153`)* | **`0.4170` (41.70%)** | **+5.6% LB jump** (Ref: 59254064); offline Kaggle GPU pipeline |
+| **v9: Phase 3 4-Way Multi-Arch Stack** | `0.35 Forensic v2 + 0.35 DeBERTa-v3 (Fixed LoRA) + 0.20 ModernBERT-base + 0.10 ResMLP` + Sibling + Sinkhorn | **`0.4219` (42.19%)** *(Kaggle GPU OOF)* | `PENDING` (Ref: `59337836`) | Fixed unfrozen-backbone + `kaiming_uniform_` LoRA (`DeBERTa: 0.357->0.388`); added `ModernBERT-base` (`+0.003` Geo gain) |
 
 ### 2.5 The "Prediction Cannibalism" Discovery
 In evaluating our baseline Out-Of-Fold predictions, we uncovered the key mathematical bottleneck of the competition:
